@@ -4,10 +4,13 @@ import time
 import cv2
 import pygame
 
+# Включаем поддержку ANSI-кодов (очистка экрана и курсор) для стандартного cmd.exe
+os.system("")
+
 # ─────────── НАСТРОЙКИ ───────────
 VIDEO_PATH = "bad_apple.mp4"     # путь к видео
 AUDIO_PATH = "bad_apple.mp3"     # pygame читает mp3/wav сам
-WIDTH      = 180                 # ширина кадра в символах
+WIDTH      = 140                 # ширина кадра в символах (уменьшено для плавности в cmd)
 CHARS      = " .:-=+*#%@"        # палитра от тёмного к светлому
 VOLUME     = 0.5                 # 0.0 – 1.0
 # ─────────────────────────────────
@@ -69,13 +72,20 @@ def main():
             elapsed = time.perf_counter() - start
             expected = int(elapsed * fps)
 
+            # если идём слишком быстро — ждём наступления нужного кадра
+            if frame_index > expected:
+                target_time = start + (frame_index / fps)
+                sleep_duration = target_time - time.perf_counter()
+                if sleep_duration > 0:
+                    time.sleep(sleep_duration)
+
             # если отстали — пропускаем кадры, не рендеря их
             while frame_index < expected:
                 if not cap.grab():      # grab() быстрее, чем read()
                     break
                 frame_index += 1
 
-            # берём текущий кадр
+            # берём текущий кадр (этих строк не хватало)
             ok, frame = cap.read()
             if not ok:
                 break
@@ -97,7 +107,6 @@ def main():
             sys.stdout.flush()
 
             frame_index += 1
-            # НЕ sleep'им — темп задаёт звук
 
     except KeyboardInterrupt:
         pass
